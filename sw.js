@@ -1,4 +1,4 @@
-const CACHE = 'forge-shell-v2';
+const CACHE = 'forge-shell-v3';
 const BASE = new URL('./', self.location.href);
 const SHELL = [
   './',
