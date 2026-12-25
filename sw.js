@@ -1,4 +1,4 @@
-const CACHE = 'forge-shell-v3';
+const CACHE = 'forge-shell-v4';
 const BASE = new URL('./', self.location.href);
 const SHELL = [
   './',
@@ -23,6 +23,17 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(BASE_PATH)) return;
   if (url.pathname.startsWith(`${BASE_PATH}api/`) || url.pathname.includes('/auth/')) return;
+  const isNavigation = request.mode === 'navigate' || url.pathname === BASE_PATH || url.pathname === `${BASE_PATH}index.html`;
+  if (isNavigation) {
+    event.respondWith(fetch(request).then(response => {
+      if (response.ok && response.type === 'basic') {
+        const copy = response.clone();
+        void caches.open(CACHE).then(cache => cache.put(request, copy));
+      }
+      return response;
+    }).catch(() => caches.match(request).then(cached => cached || caches.match(new URL('./index.html', BASE).href))));
+    return;
+  }
   const isShell = SHELL.includes(url.href);
   const isExpoAsset = url.pathname.startsWith(`${BASE_PATH}_expo/static/`);
   if (!isShell && !isExpoAsset) return;
